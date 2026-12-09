@@ -10,16 +10,10 @@ return new class extends Migration
     {
         Schema::create('designations', function (Blueprint $table) {
             $table->id();
-            $table->string('title', 100)->unique();
-            $table->unsignedTinyInteger('level')->default(1); // 1 = junior ... 10 = executive
-            $table->decimal('min_salary', 12, 2)->default(0);
-            $table->decimal('max_salary', 12, 2)->default(0);
+            $table->string('title')->unique();
+            $table->unsignedTinyInteger('level')->default(1);
             $table->text('description')->nullable();
             $table->timestamps();
-            $table->softDeletes();
-
-            $table->index('level');
-            $table->index('deleted_at');
         });
     }
 

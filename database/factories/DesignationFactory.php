@@ -12,13 +12,9 @@ class DesignationFactory extends Factory
 
     public function definition(): array
     {
-        $min = fake()->numberBetween(40, 150) * 1000;
-
         return [
-            'title' => fake()->unique()->jobTitle(),
-            'level' => fake()->numberBetween(1, 10),
-            'min_salary' => $min,
-            'max_salary' => $min + fake()->numberBetween(20, 80) * 1000,
+            'title'       => fake()->unique()->jobTitle() . ' ' . fake()->unique()->numberBetween(1, 9999),
+            'level'       => fake()->numberBetween(1, 5),
             'description' => fake()->sentence(),
         ];
     }

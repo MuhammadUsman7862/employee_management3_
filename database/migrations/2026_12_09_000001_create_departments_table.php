@@ -10,14 +10,9 @@ return new class extends Migration
     {
         Schema::create('departments', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 100)->unique();
-            $table->string('code', 10)->unique();
+            $table->string('name')->unique();
             $table->text('description')->nullable();
-            $table->string('location', 150)->nullable();
             $table->timestamps();
-            $table->softDeletes();
-
-            $table->index('deleted_at');
         });
     }
 

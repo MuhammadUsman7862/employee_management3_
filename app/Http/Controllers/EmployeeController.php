@@ -3,38 +3,113 @@
 namespace App\Http\Controllers;
 
 use App\Models\Department;
+use App\Models\Designation;
 use App\Models\Employee;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class EmployeeController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $employees = Employee::with(['department', 'designation'])
-            ->when($request->q, function ($query, $search) {
-                $query->where(function ($w) use ($search) {
-                    $w->where('first_name', 'like', "%{$search}%")
-                      ->orWhere('last_name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%")
-                      ->orWhere('employee_code', 'like', "%{$search}%");
-                });
-            })
-            ->when($request->department_id, fn ($q, $id) => $q->where('department_id', $id))
-            ->when($request->status, fn ($q, $status) => $q->where('status', $status))
-            ->orderBy('last_name')
-            ->orderBy('first_name')
-            ->paginate(15)
-            ->withQueryString();
+        $filters = $request->only(['search', 'department_id', 'designation_id', 'status', 'trashed']);
 
-        $departments = Department::orderBy('name')->get();
-
-        return view('employees.index', compact('employees', 'departments'));
+        return view('employees.index', [
+            'employees'    => Employee::listing($filters),
+            'departments'  => Department::orderBy('name')->get(['id', 'name']),
+            'designations' => Designation::orderBy('title')->get(['id', 'title']),
+            'stats'        => Employee::stats(),
+            'filters'      => $filters,
+        ]);
     }
 
-    public function show(Employee $employee)
+    public function create(): View
     {
-        $employee->load(['department', 'designation', 'manager', 'subordinates', 'documents']);
+        return view('employees.create', [
+            'employee'     => new Employee(),
+            'departments'  => Department::orderBy('name')->get(),
+            'designations' => Designation::orderBy('title')->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate($this->rules());
+        $data['is_active'] = $request->boolean('is_active');
+
+        $employee = Employee::create($data);
+
+        return redirect()->route('employees.show', $employee)
+            ->with('success', 'Employee created successfully.');
+    }
+
+    public function show(Employee $employee): View
+    {
+        $employee->load(['department', 'designation', 'documents']);
 
         return view('employees.show', compact('employee'));
+    }
+
+    public function edit(Employee $employee): View
+    {
+        return view('employees.edit', [
+            'employee'     => $employee,
+            'departments'  => Department::orderBy('name')->get(),
+            'designations' => Designation::orderBy('title')->get(),
+        ]);
+    }
+
+    public function update(Request $request, Employee $employee): RedirectResponse
+    {
+        $data = $request->validate($this->rules($employee));
+        $data['is_active'] = $request->boolean('is_active');
+
+        $employee->update($data);
+
+        return redirect()->route('employees.show', $employee)
+            ->with('success', 'Employee updated successfully.');
+    }
+
+    /** Soft delete: the row stays in the table with deleted_at filled. */
+    public function destroy(Employee $employee): RedirectResponse
+    {
+        $employee->delete();
+
+        return redirect()->route('employees.index')
+            ->with('success', 'Employee moved to trash. You can restore it later.');
+    }
+
+    public function restore(Employee $employee): RedirectResponse
+    {
+        $employee->restore();
+
+        return redirect()->route('employees.index')
+            ->with('success', 'Employee restored successfully.');
+    }
+
+    public function forceDelete(Employee $employee): RedirectResponse
+    {
+        $employee->forceDelete();
+
+        return redirect()->route('employees.index', ['trashed' => 'only'])
+            ->with('success', 'Employee deleted permanently.');
+    }
+
+    private function rules(?Employee $employee = null): array
+    {
+        return [
+            'first_name'     => ['required', 'string', 'max:100'],
+            'last_name'      => ['required', 'string', 'max:100'],
+            'email'          => ['required', 'email', 'max:255', Rule::unique('employees', 'email')->ignore($employee)],
+            'phone'          => ['nullable', 'string', 'max:30'],
+            'date_of_birth'  => ['nullable', 'date', 'before:today'],
+            'hire_date'      => ['required', 'date'],
+            'salary'         => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            'address'        => ['nullable', 'string', 'max:1000'],
+            'department_id'  => ['required', 'exists:departments,id'],
+            'designation_id' => ['required', 'exists:designations,id'],
+        ];
     }
 }

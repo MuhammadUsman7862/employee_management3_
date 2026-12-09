@@ -13,10 +13,8 @@ class DepartmentFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->unique()->words(2, true) . ' Department',
-            'code' => strtoupper(fake()->unique()->lexify('???')),
+            'name'        => fake()->unique()->words(2, true) . ' ' . fake()->unique()->numberBetween(1, 9999),
             'description' => fake()->sentence(),
-            'location' => fake()->city(),
         ];
     }
 }
