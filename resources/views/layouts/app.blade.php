@@ -14,6 +14,8 @@
             <a class="nav-link" href="{{ route('employees.index') }}">Employees</a>
             <a class="nav-link" href="{{ route('departments.index') }}">Departments</a>
             <a class="nav-link" href="{{ route('designations.index') }}">Designations</a>
+            <a class="nav-link" href="{{ route('projects.index') }}">Projects</a>
+            <a class="nav-link" href="{{ route('demo.n-plus-one') }}">N+1 Demo</a>
         </div>
     </div>
 </nav>

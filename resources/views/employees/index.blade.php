@@ -59,7 +59,7 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>Code</th><th>Name</th><th>Department</th><th>Designation</th>
+                    <th>Code</th><th>Name</th><th>Department</th><th>Designation</th><th>Projects</th>
                     <th>Hired</th><th>Salary</th><th>Status</th><th class="text-end">Actions</th>
                 </tr>
             </thead>
@@ -68,8 +68,13 @@
                 <tr class="{{ $employee->trashed() ? 'table-secondary' : '' }}">
                     <td>{{ $employee->employee_code }}</td>
                     <td>{{ $employee->full_name }}<div class="small text-muted">{{ $employee->email }}</div></td>
-                    <td>{{ $employee->department?->name }}</td>
+                    <td>
+                        @if ($employee->department)
+                            <a href="{{ route('departments.show', $employee->department) }}">{{ $employee->department->name }}</a>
+                        @endif
+                    </td>
                     <td>{{ $employee->designation?->title }}</td>
+                    <td>{{ $employee->projects_count }}</td>
                     <td>{{ $employee->hire_date->format('d M Y') }}</td>
                     <td>{{ number_format($employee->salary, 2) }}</td>
                     <td>
@@ -104,7 +109,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="text-center text-muted py-4">No employees found.</td></tr>
+                <tr><td colspan="9" class="text-center text-muted py-4">No employees found.</td></tr>
             @endforelse
             </tbody>
         </table>

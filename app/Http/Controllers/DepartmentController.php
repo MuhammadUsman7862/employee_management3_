@@ -34,6 +34,16 @@ class DepartmentController extends Controller
         return redirect()->route('departments.index')->with('success', 'Department created.');
     }
 
+    public function show(Department $department): View
+    {
+        // One query for the department, one for its employees, one for their designations.
+        $department->load([
+            'employees' => fn ($q) => $q->with('designation')->withCount('projects')->orderBy('first_name'),
+        ]);
+
+        return view('departments.show', compact('department'));
+    }
+
     public function edit(Department $department): View
     {
         return view('departments.edit', compact('department'));

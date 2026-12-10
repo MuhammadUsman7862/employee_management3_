@@ -28,5 +28,7 @@ class DatabaseSeeder extends Seeder
 
         // A few soft-deleted employees so you can practise restoring.
         Employee::inRandomOrder()->take(3)->get()->each->delete();
+
+        $this->call(ProjectSeeder::class);
     }
 }

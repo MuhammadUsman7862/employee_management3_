@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Department;
 use App\Models\Designation;
 use App\Models\Employee;
+use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -47,9 +48,19 @@ class EmployeeController extends Controller
 
     public function show(Employee $employee): View
     {
-        $employee->load(['department', 'designation', 'documents']);
+        // Eager loading. 'projects.employees' is NESTED: projects, and the team of each project.
+        $employee->load([
+            'department' => fn ($q) => $q->withCount('employees'),
+            'designation',
+            'documents',
+            'projects.employees',
+        ]);
 
-        return view('employees.show', compact('employee'));
+        $availableProjects = Project::whereNotIn('id', $employee->projects->pluck('id'))
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        return view('employees.show', compact('employee', 'availableProjects'));
     }
 
     public function edit(Employee $employee): View

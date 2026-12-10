@@ -20,6 +20,7 @@
                 <td>{{ $department->description }}</td>
                 <td>{{ $department->employees_count }}</td>
                 <td class="text-end">
+                    <a href="{{ route('departments.show', $department) }}" class="btn btn-sm btn-outline-secondary">View</a>
                     <a href="{{ route('departments.edit', $department) }}" class="btn btn-sm btn-outline-primary">Edit</a>
                     <form method="POST" action="{{ route('departments.destroy', $department) }}" class="d-inline"
                           onsubmit="return confirm('Delete this department?')">

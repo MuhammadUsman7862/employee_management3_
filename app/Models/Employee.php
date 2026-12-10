@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Log;
@@ -86,6 +87,15 @@ class Employee extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(EmployeeDocument::class);
+    }
+
+    /** Many-to-many: an employee works on many projects (extra data lives on the pivot). */
+    public function projects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class)
+            ->using(ProjectAssignment::class)
+            ->withPivot('assigned_date', 'project_role', 'status')
+            ->withTimestamps();
     }
 
     /* ------------------------------------------------------------------
@@ -167,6 +177,7 @@ class Employee extends Model
 
         return static::query()
             ->with(['department:id,name', 'designation:id,title'])
+            ->withCount('projects')
             ->search($filters['search'] ?? null)
             ->when($filters['department_id'] ?? null, fn ($q, $id) => $q->inDepartment($id))
             ->when($filters['designation_id'] ?? null, fn ($q, $id) => $q->withDesignation($id))
