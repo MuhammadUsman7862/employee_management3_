@@ -45,6 +45,14 @@
             @endforeach
         </select>
     </div>
+    <div class="col-md-6">
+        <label class="form-label">Employment status</label>
+        <select name="employment_status" class="form-select">
+            @foreach (\App\Models\Employee::EMPLOYMENT_STATUSES as $status)
+                <option value="{{ $status }}" @selected(old('employment_status', $employee->employment_status ?? 'active') === $status)>{{ ucfirst(str_replace('_', ' ', $status)) }}</option>
+            @endforeach
+        </select>
+    </div>
     <div class="col-12">
         <label class="form-label">Address</label>
         <textarea name="address" rows="2" class="form-control">{{ old('address', $employee->address) }}</textarea>
@@ -54,7 +62,7 @@
             <input type="hidden" name="is_active" value="0">
             <input type="checkbox" name="is_active" value="1" id="is_active" class="form-check-input"
                    @checked(old('is_active', $employee->exists ? $employee->is_active : true))>
-            <label for="is_active" class="form-check-label">Active employee</label>
+            <label for="is_active" class="form-check-label">Account enabled</label>
         </div>
     </div>
 </div>

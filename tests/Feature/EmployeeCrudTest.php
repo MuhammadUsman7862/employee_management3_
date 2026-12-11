@@ -147,7 +147,7 @@ class EmployeeCrudTest extends TestCase
         $this->assertCount(2, Employee::search('')->get());
     }
 
-    public function test_search_by_department_name(): void
+    public function test_department_filter_scope(): void
     {
         $engineering = Department::factory()->create(['name' => 'Engineering']);
         $finance     = Department::factory()->create(['name' => 'Finance']);
@@ -155,21 +155,21 @@ class EmployeeCrudTest extends TestCase
         Employee::factory()->create(['first_name' => 'Eng', 'department_id' => $engineering->id]);
         Employee::factory()->create(['first_name' => 'Fin', 'department_id' => $finance->id]);
 
-        $this->assertSame(['Eng'], Employee::search('engineering')->pluck('first_name')->all());
+        $this->assertSame(['Eng'], Employee::inDepartments($engineering->id)->pluck('first_name')->all());
     }
 
     public function test_listing_filters_work(): void
     {
         $department = Department::factory()->create();
         $inDept     = Employee::factory()->create(['department_id' => $department->id]);
-        $inactive   = Employee::factory()->inactive()->create();
+        $resigned   = Employee::factory()->create(['employment_status' => 'resigned']);
         $trashed    = Employee::factory()->create();
         $trashed->delete();
 
         $byDept = Employee::listing(['department_id' => $department->id]);
         $this->assertSame([$inDept->id], $byDept->pluck('id')->all());
 
-        $this->assertSame([$inactive->id], Employee::listing(['status' => 'inactive'])->pluck('id')->all());
+        $this->assertSame([$resigned->id], Employee::listing(['status' => ['resigned']])->pluck('id')->all());
         $this->assertSame([$trashed->id], Employee::listing(['trashed' => 'only'])->pluck('id')->all());
         $this->assertCount(3, Employee::listing(['trashed' => 'with']));
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\EmployeeIndexRequest;
 use App\Models\Department;
 use App\Models\Designation;
 use App\Models\Employee;
@@ -13,15 +14,16 @@ use Illuminate\View\View;
 
 class EmployeeController extends Controller
 {
-    public function index(Request $request): View
+    public function index(EmployeeIndexRequest $request): View
     {
-        $filters = $request->only(['search', 'department_id', 'designation_id', 'status', 'trashed']);
+        $filters = $request->filters();
 
         return view('employees.index', [
-            'employees'    => Employee::listing($filters),
+            'employees'    => Employee::listing($filters, (int) ($filters['per_page'] ?? 10)),
+            // Only the two columns the dropdowns need.
             'departments'  => Department::orderBy('name')->get(['id', 'name']),
             'designations' => Designation::orderBy('title')->get(['id', 'title']),
-            'stats'        => Employee::stats(),
+            'statuses'     => Employee::EMPLOYMENT_STATUSES,
             'filters'      => $filters,
         ]);
     }
@@ -38,7 +40,7 @@ class EmployeeController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate($this->rules());
-        $data['is_active'] = $request->boolean('is_active');
+        $data = $this->prepare($request, $data);
 
         $employee = Employee::create($data);
 
@@ -75,7 +77,7 @@ class EmployeeController extends Controller
     public function update(Request $request, Employee $employee): RedirectResponse
     {
         $data = $request->validate($this->rules($employee));
-        $data['is_active'] = $request->boolean('is_active');
+        $data = $this->prepare($request, $data);
 
         $employee->update($data);
 
@@ -108,6 +110,18 @@ class EmployeeController extends Controller
             ->with('success', 'Employee deleted permanently.');
     }
 
+    private function prepare(Request $request, array $data): array
+    {
+        $data['is_active'] = $request->boolean('is_active');
+
+        // No status sent: keep the database default (create) or the current value (update).
+        if (blank($data['employment_status'] ?? null)) {
+            unset($data['employment_status']);
+        }
+
+        return $data;
+    }
+
     private function rules(?Employee $employee = null): array
     {
         return [
@@ -118,6 +132,7 @@ class EmployeeController extends Controller
             'date_of_birth'  => ['nullable', 'date', 'before:today'],
             'hire_date'      => ['required', 'date'],
             'salary'         => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            'employment_status' => ['nullable', Rule::in(Employee::EMPLOYMENT_STATUSES)],
             'address'        => ['nullable', 'string', 'max:1000'],
             'department_id'  => ['required', 'exists:departments,id'],
             'designation_id' => ['required', 'exists:designations,id'],

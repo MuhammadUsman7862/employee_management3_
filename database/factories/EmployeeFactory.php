@@ -23,6 +23,7 @@ class EmployeeFactory extends Factory
             'hire_date'      => fake()->dateTimeBetween('-5 years', 'now')->format('Y-m-d'),
             'salary'         => fake()->randomFloat(2, 30000, 300000),
             'is_active'      => true,
+            'employment_status' => 'active',
             'address'        => fake()->address(),
             'department_id'  => Department::factory(),
             'designation_id' => Designation::factory(),

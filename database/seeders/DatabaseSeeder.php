@@ -23,6 +23,8 @@ class DatabaseSeeder extends Seeder
             ->state(fn () => [
                 'department_id'  => $departments->random()->id,
                 'designation_id' => $designations->random()->id,
+                'employment_status' => Employee::EMPLOYMENT_STATUSES[array_rand(Employee::EMPLOYMENT_STATUSES)],
+                'hire_date'      => now()->subDays(rand(10, 1500))->toDateString(),
             ])
             ->create();
 

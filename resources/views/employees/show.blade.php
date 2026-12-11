@@ -24,7 +24,8 @@
                 <dt class="col-sm-4">Date of birth</dt><dd class="col-sm-8">{{ $employee->date_of_birth?->format('d M Y') ?? '-' }}</dd>
                 <dt class="col-sm-4">Hire date</dt><dd class="col-sm-8">{{ $employee->hire_date->format('d M Y') }}</dd>
                 <dt class="col-sm-4">Salary</dt><dd class="col-sm-8">{{ number_format($employee->salary, 2) }}</dd>
-                <dt class="col-sm-4">Status</dt><dd class="col-sm-8">{{ $employee->is_active ? 'Active' : 'Inactive' }}</dd>
+                <dt class="col-sm-4">Employment status</dt><dd class="col-sm-8">{{ ucfirst(str_replace('_', ' ', $employee->employment_status)) }}</dd>
+                <dt class="col-sm-4">Account</dt><dd class="col-sm-8">{{ $employee->is_active ? 'Enabled' : 'Disabled' }}</dd>
                 <dt class="col-sm-4">Address</dt><dd class="col-sm-8">{{ $employee->address ?? '-' }}</dd>
             </dl>
         </div>

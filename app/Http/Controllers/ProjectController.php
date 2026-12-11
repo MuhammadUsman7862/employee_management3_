@@ -82,7 +82,7 @@ class ProjectController extends Controller
             'name'        => ['required', 'string', 'max:255', Rule::unique('projects', 'name')->ignore($project)],
             'description' => ['nullable', 'string', 'max:2000'],
             'start_date'  => ['nullable', 'date'],
-            'end_date'    => ['nullable', 'date', 'after_or_equal:start_date'],
+            'end_date'    => ['nullable', 'date', Rule::when(request()->filled('start_date'), ['after_or_equal:start_date'])],
             'status'      => ['required', Rule::in(Project::STATUSES)],
         ];
     }
