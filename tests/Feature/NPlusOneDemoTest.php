@@ -10,6 +10,12 @@ class NPlusOneDemoTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->authenticateAsAdmin();
+    }
+
     public function test_demo_shows_that_eager_loading_uses_fewer_queries(): void
     {
         Employee::factory()->count(10)->create();

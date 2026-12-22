@@ -11,12 +11,18 @@ class ProjectAssignmentTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->authenticateAsAdmin();
+    }
+
     private function assignmentData(array $override = []): array
     {
         return array_merge([
-            'project_role'  => 'Developer',
+            'project_role' => 'Developer',
             'assigned_date' => '2026-04-01',
-            'status'        => 'active',
+            'status' => 'active',
         ], $override);
     }
 
@@ -47,7 +53,7 @@ class ProjectAssignmentTest extends TestCase
 
     public function test_project_page_lists_assigned_employees(): void
     {
-        $project  = Project::factory()->create();
+        $project = Project::factory()->create();
         $employee = Employee::factory()->create(['first_name' => 'Kamran']);
         $project->employees()->attach($employee->id, $this->assignmentData(['project_role' => 'Architect']));
 
@@ -61,23 +67,23 @@ class ProjectAssignmentTest extends TestCase
 
     public function test_employee_can_be_assigned_to_a_project(): void
     {
-        $project  = Project::factory()->create();
+        $project = Project::factory()->create();
         $employee = Employee::factory()->create();
 
         $this->post(route('projects.assignments.store', $project), $this->assignmentData(['employee_id' => $employee->id]))
             ->assertSessionHas('success');
 
         $this->assertDatabaseHas('employee_project', [
-            'employee_id'  => $employee->id,
-            'project_id'   => $project->id,
+            'employee_id' => $employee->id,
+            'project_id' => $project->id,
             'project_role' => 'Developer',
-            'status'       => 'active',
+            'status' => 'active',
         ]);
     }
 
     public function test_project_can_be_assigned_from_the_employee_page(): void
     {
-        $project  = Project::factory()->create();
+        $project = Project::factory()->create();
         $employee = Employee::factory()->create();
 
         $this->post(route('employees.assignments.store', $employee), $this->assignmentData(['project_id' => $project->id, 'project_role' => 'Tester']))
@@ -88,9 +94,9 @@ class ProjectAssignmentTest extends TestCase
 
     public function test_same_employee_cannot_be_assigned_twice(): void
     {
-        $project  = Project::factory()->create();
+        $project = Project::factory()->create();
         $employee = Employee::factory()->create();
-        $payload  = $this->assignmentData(['employee_id' => $employee->id]);
+        $payload = $this->assignmentData(['employee_id' => $employee->id]);
 
         $this->post(route('projects.assignments.store', $project), $payload);
         $this->post(route('projects.assignments.store', $project), $payload)->assertSessionHas('error');
@@ -108,7 +114,7 @@ class ProjectAssignmentTest extends TestCase
 
     public function test_trashed_employee_cannot_be_assigned(): void
     {
-        $project  = Project::factory()->create();
+        $project = Project::factory()->create();
         $employee = Employee::factory()->create();
         $employee->delete();
 
@@ -118,7 +124,7 @@ class ProjectAssignmentTest extends TestCase
 
     public function test_assignment_status_can_be_updated(): void
     {
-        $project  = Project::factory()->create();
+        $project = Project::factory()->create();
         $employee = Employee::factory()->create();
         $project->employees()->attach($employee->id, $this->assignmentData());
 
@@ -127,15 +133,15 @@ class ProjectAssignmentTest extends TestCase
 
         $this->assertDatabaseHas('employee_project', [
             'employee_id' => $employee->id,
-            'project_id'  => $project->id,
-            'status'      => 'completed',
+            'project_id' => $project->id,
+            'status' => 'completed',
             'project_role' => 'Developer',
         ]);
     }
 
     public function test_assignment_can_be_removed_without_deleting_employee_or_project(): void
     {
-        $project  = Project::factory()->create();
+        $project = Project::factory()->create();
         $employee = Employee::factory()->create();
         $project->employees()->attach($employee->id, $this->assignmentData());
 
@@ -149,7 +155,7 @@ class ProjectAssignmentTest extends TestCase
 
     public function test_deleting_a_project_removes_its_assignments(): void
     {
-        $project  = Project::factory()->create();
+        $project = Project::factory()->create();
         $employee = Employee::factory()->create();
         $project->employees()->attach($employee->id, $this->assignmentData());
 
@@ -161,7 +167,7 @@ class ProjectAssignmentTest extends TestCase
 
     public function test_soft_deleted_employee_is_hidden_from_project_team(): void
     {
-        $project  = Project::factory()->create();
+        $project = Project::factory()->create();
         $employee = Employee::factory()->create();
         $project->employees()->attach($employee->id, $this->assignmentData());
 

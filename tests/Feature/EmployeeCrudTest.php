@@ -16,19 +16,25 @@ class EmployeeCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->authenticateAsAdmin();
+    }
+
     private function payload(array $override = []): array
     {
         return array_merge([
-            'first_name'     => 'ali',
-            'last_name'      => 'khan',
-            'email'          => 'Ali.Khan@Example.com',
-            'phone'          => '03001234567',
-            'date_of_birth'  => '1998-04-12',
-            'hire_date'      => '2024-01-15',
-            'salary'         => 85000.5,
-            'is_active'      => 1,
-            'address'        => 'Wah Cantt',
-            'department_id'  => Department::factory()->create()->id,
+            'first_name' => 'ali',
+            'last_name' => 'khan',
+            'email' => 'Ali.Khan@Example.com',
+            'phone' => '03001234567',
+            'date_of_birth' => '1998-04-12',
+            'hire_date' => '2024-01-15',
+            'salary' => 85000.5,
+            'is_active' => 1,
+            'address' => 'Wah Cantt',
+            'department_id' => Department::factory()->create()->id,
             'designation_id' => Designation::factory()->create()->id,
         ], $override);
     }
@@ -85,11 +91,11 @@ class EmployeeCrudTest extends TestCase
         $employee = Employee::factory()->create();
 
         $this->put(route('employees.update', $employee), $this->payload([
-            'first_name'     => 'sara',
-            'email'          => $employee->email, // same email is allowed for the same employee
-            'department_id'  => $employee->department_id,
+            'first_name' => 'sara',
+            'email' => $employee->email, // same email is allowed for the same employee
+            'department_id' => $employee->department_id,
             'designation_id' => $employee->designation_id,
-            'is_active'      => 0,
+            'is_active' => 0,
         ]))->assertRedirect(route('employees.show', $employee));
 
         $employee->refresh();
@@ -150,7 +156,7 @@ class EmployeeCrudTest extends TestCase
     public function test_department_filter_scope(): void
     {
         $engineering = Department::factory()->create(['name' => 'Engineering']);
-        $finance     = Department::factory()->create(['name' => 'Finance']);
+        $finance = Department::factory()->create(['name' => 'Finance']);
 
         Employee::factory()->create(['first_name' => 'Eng', 'department_id' => $engineering->id]);
         Employee::factory()->create(['first_name' => 'Fin', 'department_id' => $finance->id]);
@@ -161,9 +167,9 @@ class EmployeeCrudTest extends TestCase
     public function test_listing_filters_work(): void
     {
         $department = Department::factory()->create();
-        $inDept     = Employee::factory()->create(['department_id' => $department->id]);
-        $resigned   = Employee::factory()->create(['employment_status' => 'resigned']);
-        $trashed    = Employee::factory()->create();
+        $inDept = Employee::factory()->create(['department_id' => $department->id]);
+        $resigned = Employee::factory()->create(['employment_status' => 'resigned']);
+        $trashed = Employee::factory()->create();
         $trashed->delete();
 
         $byDept = Employee::listing(['department_id' => $department->id]);
@@ -190,7 +196,7 @@ class EmployeeCrudTest extends TestCase
     public function test_attribute_casting(): void
     {
         $employee = Employee::factory()->create([
-            'salary'    => 50000,
+            'salary' => 50000,
             'hire_date' => '2024-02-01',
             'is_active' => 1,
         ])->fresh();
@@ -205,8 +211,8 @@ class EmployeeCrudTest extends TestCase
     {
         $employee = Employee::factory()->create([
             'first_name' => '  usman ',
-            'last_name'  => 'ALI',
-            'email'      => '  USMAN@Example.COM ',
+            'last_name' => 'ALI',
+            'email' => '  USMAN@Example.COM ',
         ]);
 
         $this->assertSame('Usman Ali', $employee->full_name);
@@ -231,7 +237,7 @@ class EmployeeCrudTest extends TestCase
 
         $this->post(route('employees.documents.store', $employee), [
             'title' => 'CV',
-            'file'  => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
+            'file' => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
         ])->assertSessionHasNoErrors();
 
         $document = EmployeeDocument::firstOrFail();
@@ -251,7 +257,7 @@ class EmployeeCrudTest extends TestCase
 
         $this->post(route('employees.documents.store', $employee), [
             'title' => 'Bad',
-            'file'  => UploadedFile::fake()->create('virus.exe', 10),
+            'file' => UploadedFile::fake()->create('virus.exe', 10),
         ])->assertSessionHasErrors('file');
     }
 }

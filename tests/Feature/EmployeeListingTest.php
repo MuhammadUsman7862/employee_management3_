@@ -15,23 +15,29 @@ class EmployeeListingTest extends TestCase
     use RefreshDatabase;
 
     private Department $engineering;
+
     private Department $hr;
+
     private Department $finance;
+
     private Designation $developer;
+
     private Designation $manager;
+
     private Designation $analyst;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->authenticateAsAdmin();
 
         $this->engineering = Department::factory()->create(['name' => 'Engineering']);
-        $this->hr          = Department::factory()->create(['name' => 'Human Resources']);
-        $this->finance     = Department::factory()->create(['name' => 'Finance']);
+        $this->hr = Department::factory()->create(['name' => 'Human Resources']);
+        $this->finance = Department::factory()->create(['name' => 'Finance']);
 
         $this->developer = Designation::factory()->create(['title' => 'Developer']);
-        $this->manager   = Designation::factory()->create(['title' => 'Manager']);
-        $this->analyst   = Designation::factory()->create(['title' => 'Analyst']);
+        $this->manager = Designation::factory()->create(['title' => 'Manager']);
+        $this->analyst = Designation::factory()->create(['title' => 'Analyst']);
     }
 
     private function employee(array $attributes = []): Employee
@@ -40,10 +46,10 @@ class EmployeeListingTest extends TestCase
         $number++;
 
         return Employee::factory()->create(array_merge([
-            'department_id'  => $this->engineering->id,
+            'department_id' => $this->engineering->id,
             'designation_id' => $this->developer->id,
-            'email'          => "person{$number}@example.com",
-            'employee_code'  => 'EMP-T' . str_pad((string) $number, 5, '0', STR_PAD_LEFT),
+            'email' => "person{$number}@example.com",
+            'employee_code' => 'EMP-T'.str_pad((string) $number, 5, '0', STR_PAD_LEFT),
         ], $attributes));
     }
 
@@ -78,7 +84,7 @@ class EmployeeListingTest extends TestCase
 
     public function test_search_by_name_email_and_employee_code(): void
     {
-        $sana  = $this->employee(['first_name' => 'Sana', 'last_name' => 'Khan', 'email' => 'sana.k@example.com', 'employee_code' => 'EMP-ALPHA1']);
+        $sana = $this->employee(['first_name' => 'Sana', 'last_name' => 'Khan', 'email' => 'sana.k@example.com', 'employee_code' => 'EMP-ALPHA1']);
         $bilal = $this->employee(['first_name' => 'Bilal', 'last_name' => 'Raza', 'email' => 'bilal@mail.com', 'employee_code' => 'EMP-BRAVO2']);
 
         $this->assertSame([$sana->id], $this->ids(['search' => 'sana']));
@@ -111,8 +117,8 @@ class EmployeeListingTest extends TestCase
     public function test_department_filter_accepts_several_values_with_or(): void
     {
         $inEngineering = $this->employee(['department_id' => $this->engineering->id]);
-        $inHr          = $this->employee(['department_id' => $this->hr->id]);
-        $inFinance     = $this->employee(['department_id' => $this->finance->id]);
+        $inHr = $this->employee(['department_id' => $this->hr->id]);
+        $inFinance = $this->employee(['department_id' => $this->finance->id]);
 
         $this->assertEqualsCanonicalizing(
             [$inEngineering->id, $inHr->id],
@@ -123,7 +129,7 @@ class EmployeeListingTest extends TestCase
 
     public function test_designation_filter_accepts_several_values_with_or(): void
     {
-        $dev     = $this->employee(['designation_id' => $this->developer->id]);
+        $dev = $this->employee(['designation_id' => $this->developer->id]);
         $manager = $this->employee(['designation_id' => $this->manager->id]);
         $analyst = $this->employee(['designation_id' => $this->analyst->id]);
 
@@ -136,10 +142,10 @@ class EmployeeListingTest extends TestCase
 
     public function test_employment_status_filter_accepts_several_values_with_or(): void
     {
-        $active    = $this->employee(['employment_status' => 'active']);
+        $active = $this->employee(['employment_status' => 'active']);
         $probation = $this->employee(['employment_status' => 'probation']);
-        $onLeave   = $this->employee(['employment_status' => 'on_leave']);
-        $resigned  = $this->employee(['employment_status' => 'resigned']);
+        $onLeave = $this->employee(['employment_status' => 'on_leave']);
+        $resigned = $this->employee(['employment_status' => 'resigned']);
 
         $this->assertEqualsCanonicalizing([$probation->id, $onLeave->id], $this->ids(['status' => ['probation', 'on_leave']]));
         $this->assertSame([$resigned->id], $this->ids(['status' => ['resigned']]));
@@ -170,11 +176,11 @@ class EmployeeListingTest extends TestCase
         $this->employee(['first_name' => 'Omar', 'department_id' => $this->engineering->id, 'employment_status' => 'on_leave', 'hire_date' => '2023-05-05']); // wrong name
 
         $this->assertSame([$match->id], $this->ids([
-            'search'        => 'hira',
+            'search' => 'hira',
             'department_id' => [$this->engineering->id, $this->finance->id],
-            'status'        => ['on_leave', 'probation'],
-            'joined_from'   => '2023-01-01',
-            'joined_to'     => '2023-12-31',
+            'status' => ['on_leave', 'probation'],
+            'joined_from' => '2023-01-01',
+            'joined_to' => '2023-12-31',
         ]));
     }
 
@@ -182,8 +188,8 @@ class EmployeeListingTest extends TestCase
 
     public function test_sort_by_name(): void
     {
-        $zara      = $this->employee(['first_name' => 'Zara', 'last_name' => 'Ali']);
-        $adamZane  = $this->employee(['first_name' => 'Adam', 'last_name' => 'Zane']);
+        $zara = $this->employee(['first_name' => 'Zara', 'last_name' => 'Ali']);
+        $adamZane = $this->employee(['first_name' => 'Adam', 'last_name' => 'Zane']);
         $adamBrown = $this->employee(['first_name' => 'Adam', 'last_name' => 'Brown']);
 
         $this->assertSame([$adamBrown->id, $adamZane->id, $zara->id], $this->ids(['sort' => 'name', 'direction' => 'asc']));
@@ -204,8 +210,8 @@ class EmployeeListingTest extends TestCase
     public function test_sort_by_department_name(): void
     {
         $charlie = $this->employee(['first_name' => 'Charlie', 'department_id' => $this->engineering->id]);
-        $bravo   = $this->employee(['first_name' => 'Bravo', 'department_id' => $this->finance->id]);
-        $alpha   = $this->employee(['first_name' => 'Alpha', 'department_id' => $this->hr->id]);
+        $bravo = $this->employee(['first_name' => 'Bravo', 'department_id' => $this->finance->id]);
+        $alpha = $this->employee(['first_name' => 'Alpha', 'department_id' => $this->hr->id]);
 
         // Engineering, Finance, Human Resources
         $this->assertSame([$charlie->id, $bravo->id, $alpha->id], $this->ids(['sort' => 'department', 'direction' => 'asc']));
@@ -225,18 +231,18 @@ class EmployeeListingTest extends TestCase
     public function test_invalid_filters_send_the_person_back_with_errors(): void
     {
         $bad = [
-            'sort'          => ['sort' => 'salary'],
-            'direction'     => ['direction' => 'up'],
-            'per_page'      => ['per_page' => 7],
+            'sort' => ['sort' => 'salary'],
+            'direction' => ['direction' => 'up'],
+            'per_page' => ['per_page' => 7],
             'department_id' => ['department_id' => 3],                       // must be a list
             'department_id ' => ['department_id' => [999999]],                // does not exist
             'designation_id' => ['designation_id' => [999999]],
-            'status.0'      => ['status' => ['retired']],
-            'joined_from'   => ['joined_from' => 'not-a-date'],
-            'joined_to'     => ['joined_from' => '2024-05-01', 'joined_to' => '2024-01-01'],
-            'search'        => ['search' => str_repeat('a', 101)],
-            'trashed'       => ['trashed' => 'all'],
-            'search_in.0'   => ['search_in' => ['phone']],
+            'status.0' => ['status' => ['retired']],
+            'joined_from' => ['joined_from' => 'not-a-date'],
+            'joined_to' => ['joined_from' => '2024-05-01', 'joined_to' => '2024-01-01'],
+            'search' => ['search' => str_repeat('a', 101)],
+            'trashed' => ['trashed' => 'all'],
+            'search_in.0' => ['search_in' => ['phone']],
         ];
 
         foreach ($bad as $errorKey => $query) {
@@ -249,17 +255,17 @@ class EmployeeListingTest extends TestCase
     public function test_valid_filters_are_accepted_and_unknown_parameters_are_ignored(): void
     {
         $this->get(route('employees.index', [
-            'search'         => 'ali',
-            'search_in'      => ['name', 'email', 'code'],
-            'department_id'  => [$this->engineering->id, $this->hr->id],
+            'search' => 'ali',
+            'search_in' => ['name', 'email', 'code'],
+            'department_id' => [$this->engineering->id, $this->hr->id],
             'designation_id' => [$this->developer->id],
-            'status'         => ['active', 'probation'],
-            'joined_from'    => '2020-01-01',
-            'joined_to'      => '2030-01-01',
-            'sort'           => 'department',
-            'direction'      => 'desc',
-            'per_page'       => 25,
-            'trashed'        => 'with',
+            'status' => ['active', 'probation'],
+            'joined_from' => '2020-01-01',
+            'joined_to' => '2030-01-01',
+            'sort' => 'department',
+            'direction' => 'desc',
+            'per_page' => 25,
+            'trashed' => 'with',
             'something_else' => 'ignored',
         ]))->assertOk()->assertSessionHasNoErrors();
     }
@@ -275,9 +281,9 @@ class EmployeeListingTest extends TestCase
 
         $response = $this->get(route('employees.index', [
             'department_id' => [$this->engineering->id],
-            'status'        => ['active'],
-            'sort'          => 'name',
-            'direction'     => 'desc',
+            'status' => ['active'],
+            'sort' => 'name',
+            'direction' => 'desc',
         ]))->assertOk();
 
         $next = $response->viewData('employees')->nextPageUrl();
@@ -352,12 +358,12 @@ class EmployeeListingTest extends TestCase
     public function test_employment_status_can_be_set_and_defaults_to_active(): void
     {
         $payload = [
-            'first_name'     => 'Nida',
-            'last_name'      => 'Shah',
-            'email'          => 'nida@example.com',
-            'hire_date'      => '2025-01-01',
-            'salary'         => 50000,
-            'department_id'  => $this->engineering->id,
+            'first_name' => 'Nida',
+            'last_name' => 'Shah',
+            'email' => 'nida@example.com',
+            'hire_date' => '2025-01-01',
+            'salary' => 50000,
+            'department_id' => $this->engineering->id,
             'designation_id' => $this->developer->id,
         ];
 

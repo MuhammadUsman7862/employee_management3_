@@ -9,13 +9,25 @@
 <body class="bg-light">
 <nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
     <div class="container">
-        <a class="navbar-brand" href="{{ route('employees.index') }}">EMS</a>
+        <a class="navbar-brand" href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('employees.index') : route('portal.index')) : route('login') }}">EMS</a>
         <div class="navbar-nav">
-            <a class="nav-link" href="{{ route('employees.index') }}">Employees</a>
-            <a class="nav-link" href="{{ route('departments.index') }}">Departments</a>
-            <a class="nav-link" href="{{ route('designations.index') }}">Designations</a>
-            <a class="nav-link" href="{{ route('projects.index') }}">Projects</a>
-            <a class="nav-link" href="{{ route('demo.n-plus-one') }}">N+1 Demo</a>
+            @auth
+                @if (auth()->user()->isAdmin())
+                    <a class="nav-link" href="{{ route('employees.index') }}">Employees</a>
+                    <a class="nav-link" href="{{ route('departments.index') }}">Departments</a>
+                    <a class="nav-link" href="{{ route('designations.index') }}">Designations</a>
+                    <a class="nav-link" href="{{ route('projects.index') }}">Projects</a>
+                    <a class="nav-link" href="{{ route('demo.n-plus-one') }}">N+1 Demo</a>
+                @else
+                    <a class="nav-link" href="{{ route('portal.index') }}">My Portal</a>
+                @endif
+                <form method="POST" action="{{ route('logout') }}" class="nav-item">
+                    @csrf
+                    <button class="nav-link btn btn-link">Sign out</button>
+                </form>
+            @else
+                <a class="nav-link" href="{{ route('login') }}">Sign in</a>
+            @endauth
         </div>
     </div>
 </nav>

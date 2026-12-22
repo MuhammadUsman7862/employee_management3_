@@ -21,20 +21,20 @@ class RelationshipTest extends TestCase
 
     public function test_relationship_types(): void
     {
-        $this->assertInstanceOf(HasMany::class, (new Department())->employees());
-        $this->assertInstanceOf(BelongsTo::class, (new Employee())->department());
-        $this->assertInstanceOf(BelongsTo::class, (new Employee())->designation());
-        $this->assertInstanceOf(HasMany::class, (new Employee())->documents());
-        $this->assertInstanceOf(BelongsToMany::class, (new Employee())->projects());
-        $this->assertInstanceOf(BelongsToMany::class, (new Project())->employees());
+        $this->assertInstanceOf(HasMany::class, (new Department)->employees());
+        $this->assertInstanceOf(BelongsTo::class, (new Employee)->department());
+        $this->assertInstanceOf(BelongsTo::class, (new Employee)->designation());
+        $this->assertInstanceOf(HasMany::class, (new Employee)->documents());
+        $this->assertInstanceOf(BelongsToMany::class, (new Employee)->projects());
+        $this->assertInstanceOf(BelongsToMany::class, (new Project)->employees());
     }
 
     public function test_department_has_many_employees_and_employee_belongs_to_it(): void
     {
-        $department  = Department::factory()->create();
+        $department = Department::factory()->create();
         $designation = Designation::factory()->create();
         Employee::factory()->count(3)->create([
-            'department_id'  => $department->id,
+            'department_id' => $department->id,
             'designation_id' => $designation->id,
         ]);
 
@@ -56,12 +56,12 @@ class RelationshipTest extends TestCase
     public function test_many_to_many_with_pivot_fields(): void
     {
         $employee = Employee::factory()->create();
-        $project  = Project::factory()->create();
+        $project = Project::factory()->create();
 
         $employee->projects()->attach($project->id, [
-            'project_role'  => 'Developer',
+            'project_role' => 'Developer',
             'assigned_date' => '2026-03-01',
-            'status'        => 'active',
+            'status' => 'active',
         ]);
 
         $pivot = $employee->fresh()->projects->first()->pivot;
@@ -77,6 +77,8 @@ class RelationshipTest extends TestCase
 
     public function test_department_page_shows_all_its_employees(): void
     {
+        $this->authenticateAsAdmin();
+
         $department = Department::factory()->create(['name' => 'Research Lab']);
         Employee::factory()->create(['first_name' => 'Hira', 'department_id' => $department->id]);
         Employee::factory()->create(['first_name' => 'Omar', 'department_id' => $department->id]);
@@ -92,13 +94,15 @@ class RelationshipTest extends TestCase
 
     public function test_employee_details_page_shows_related_information(): void
     {
-        $department  = Department::factory()->create(['name' => 'Platform']);
+        $this->authenticateAsAdmin();
+
+        $department = Department::factory()->create(['name' => 'Platform']);
         $designation = Designation::factory()->create(['title' => 'Staff Engineer']);
-        $employee    = Employee::factory()->create([
-            'department_id'  => $department->id,
+        $employee = Employee::factory()->create([
+            'department_id' => $department->id,
             'designation_id' => $designation->id,
         ]);
-        $mate    = Employee::factory()->create(['first_name' => 'Teammate', 'last_name' => 'Person']);
+        $mate = Employee::factory()->create(['first_name' => 'Teammate', 'last_name' => 'Person']);
         $project = Project::factory()->create(['name' => 'Apollo']);
 
         $employee->projects()->attach($project->id, ['project_role' => 'Lead', 'assigned_date' => '2026-01-10', 'status' => 'active']);
@@ -135,7 +139,7 @@ class RelationshipTest extends TestCase
     public function test_project_page_loads_nested_relations(): void
     {
         $employee = Employee::factory()->create();
-        $project  = Project::factory()->create();
+        $project = Project::factory()->create();
         $employee->projects()->attach($project->id, ['project_role' => 'Analyst', 'assigned_date' => '2026-02-02', 'status' => 'active']);
 
         $loaded = Project::with(['employees.department', 'employees.designation'])->find($project->id);

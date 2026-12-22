@@ -11,6 +11,12 @@ class DepartmentCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->authenticateAsAdmin();
+    }
+
     public function test_index_lists_and_searches_departments(): void
     {
         Department::factory()->create(['name' => 'Legal']);

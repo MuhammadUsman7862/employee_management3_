@@ -39,8 +39,7 @@ Create an empty database named `ems` first.
 ### Step 4 - Run the migrations
     php artisan migrate
 
-This creates: `departments`, `designations`, `employees` (with `deleted_at` for soft deletes),
-`employee_documents`.
+This creates the EMS tables, including `users` for administrator and employee portal accounts.
 
 If you already have these tables from the old version and it is only test data, run:
 
@@ -61,13 +60,21 @@ and adjust the `$fillable` lists in the models to match your real column names.
 You get 5 departments, 6 designations, 25 employees, and 3 employees already in the trash
 (so you can practise restoring).
 
+Create an administrator login (the command prompts for name, email, and a password):
+
+    php artisan ems:create-user --admin
+
+To create an employee login, use an active employee's database ID. The email must match that employee's email:
+
+    php artisan ems:create-user --employee-id=1
+
 ### Step 6 - Link storage (needed for document uploads)
     php artisan storage:link
 
 ### Step 7 - Start the app
     php artisan serve
 
-Open http://127.0.0.1:8000 - you land on the Employees page.
+Open http://127.0.0.1:8000 and sign in. Administrators land on employee management; employees land on their own portal.
 
 ### Step 8 - Run the automated tests
     php artisan test

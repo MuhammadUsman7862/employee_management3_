@@ -11,6 +11,12 @@ class DesignationCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->authenticateAsAdmin();
+    }
+
     public function test_index_lists_and_searches_designations(): void
     {
         Designation::factory()->create(['title' => 'Architect']);
