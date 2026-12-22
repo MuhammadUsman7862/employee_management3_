@@ -25,7 +25,6 @@ class EnsureEmployeePortalAccess
 
             return to_route('login')->with('error', 'An active employee account is required to access the portal.');
         }
-
         return $next($request);
     }
 }
